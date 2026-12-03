@@ -2387,38 +2387,86 @@ Humans/governed automation decide what changes.
 
 This separation keeps a sophisticated AI-assisted journey platform reproducible, auditable and operationally safe.
 
-## Google Ads engineering — detailed visual reference gallery
+## Google Ads engineering — repository-specific visual design gallery
 
-Eight conceptual diagrams describe proposed Google Ads extensions. Existing project capabilities remain as documented; proposed graphs, connectors and cloud services are not claims of implementation, benchmark results or affiliation.
+Synthetic advertising journey simulation. Existing journey compiler, synthetic users/events, deterministic state machine and coverage analysis; proposed Ads/GA4 mapping does not identify causal effects. The ten diagrams below are independent conceptual proposals; they do not claim Google integration, deployment, measured results or affiliation.
 
-### End-to-end reference architecture
+### 01. Journey compiler graph
 
-![End-to-end reference architecture](docs/graphics/google-ads/01-system-architecture.svg)
+![adobe-journey-simulation-engine: Journey compiler graph](docs/graphics/google-ads/01-system-architecture.svg)
 
-### Typed advertising knowledge graph
+**Concept and architecture.** Compile typed definitions into deterministic transitions; reject invalid branches before execution.
 
-![Typed advertising knowledge graph](docs/graphics/google-ads/02-knowledge-graph.svg)
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Journey definition; Schema validator; Simulation compiler; Executable state model; Simulation run.
 
-### Bounded multi-agent reasoning
+### 02. Synthetic event generation
 
-![Bounded multi-agent reasoning](docs/graphics/google-ads/03-agent-workflow.svg)
+![adobe-journey-simulation-engine: Synthetic event generation](docs/graphics/google-ads/02-knowledge-graph.svg)
 
-### Data ingestion and freshness
+**Concept and architecture.** Synthetic inputs drive repeatable simulations without exposing actual user records.
 
-![Data ingestion and freshness](docs/graphics/google-ads/04-data-pipeline.svg)
+**How to read it.** Branches are independent inputs or analyses that converge for a checked result. Components: Simulation configuration; Synthetic user attributes; Synthetic event stream; Virtual-time engine.
 
-### Security and human approval
+### 03. Branch coverage graph
 
-![Security and human approval](docs/graphics/google-ads/05-governance.svg)
+![adobe-journey-simulation-engine: Branch coverage graph](docs/graphics/google-ads/03-agent-workflow.svg)
 
-### Retrieval, reasoning and SLO plan
+**Concept and architecture.** Track transition coverage and unreachable states; modeled outcomes are not attribution.
 
-![Retrieval, reasoning and SLO plan](docs/graphics/google-ads/06-evaluation.svg)
+**How to read it.** Nodes are domain components; arrows identify proposed dependencies or feedback. Components: Entry state; Search touchpoint; Video touchpoint; Eligibility branch; Conversion terminal; Drop-off terminal.
 
-### Advertising decision walkthrough
+### 04. Virtual clock
 
-![Advertising decision walkthrough](docs/graphics/google-ads/07-use-case.svg)
+![adobe-journey-simulation-engine: Virtual clock](docs/graphics/google-ads/04-data-pipeline.svg)
 
-### Google Cloud deployment blueprint
+**Concept and architecture.** Virtual time makes long-running journeys testable without actual ad delivery.
 
-![Google Cloud deployment blueprint](docs/graphics/google-ads/08-cloud-deployment.svg)
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Initialize virtual time; Schedule event; Process transition; Apply wait or timeout; Record terminal state.
+
+### 05. Parallel run topology
+
+![adobe-journey-simulation-engine: Parallel run topology](docs/graphics/google-ads/05-governance.svg)
+
+**Concept and architecture.** Independent synthetic partitions aggregate counts with deterministic seeds and idempotent result handling.
+
+**How to read it.** Branches are independent inputs or analyses that converge for a checked result. Components: Scenario batch; Worker partition A; Worker partition B; Worker partition C; Aggregate results.
+
+### 06. Journey measurement matrix
+
+![adobe-journey-simulation-engine: Journey measurement matrix](docs/graphics/google-ads/06-evaluation.svg)
+
+**Concept and architecture.** Report synthetic counters with explicit scenario inputs, not actual advertiser conversion rates.
+
+**How to read it.** Compare separate evaluation or decision dimensions; cells are not measurements. Components: Branch coverage; Drop-off count; Frequency fatigue; Policy rejection; Modeled conversion; Unreachable state.
+
+### 07. Google channel mapping
+
+![adobe-journey-simulation-engine: Google channel mapping](docs/graphics/google-ads/07-use-case.svg)
+
+**Concept and architecture.** Map campaign/channel identifiers and event definitions; do not infer individual user journeys.
+
+**How to read it.** Sources are separated from mapping and analysis outputs. Components: Ads channel metadata; GA4 aggregate paths; Synthetic cohort fixtures; Compile touchpoint model; Virtual simulation; Coverage report.
+
+### 08. Cancellation and checkpointing
+
+![adobe-journey-simulation-engine: Cancellation and checkpointing](docs/graphics/google-ads/08-cloud-deployment.svg)
+
+**Concept and architecture.** Cancellation should prevent further scheduling while keeping replayable partial state.
+
+**How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Run requested; Checkpoint state; Cancel requested; Stop scheduling; Persist partial outcome.
+
+### 09. Policy violation scenario
+
+![adobe-journey-simulation-engine: Policy violation scenario](docs/graphics/google-ads/09-domain-controls.svg)
+
+**Concept and architecture.** The simulated policy gate blocks disallowed transitions; this is not Google policy certification.
+
+**How to read it.** Nodes are domain components; arrows identify proposed dependencies or feedback. Components: Synthetic journey; Repeated ad exposure; Frequency constraint; Denied transition; Audit event.
+
+### 10. Simulation verification
+
+![adobe-journey-simulation-engine: Simulation verification](docs/graphics/google-ads/10-domain-validation.svg)
+
+**Concept and architecture.** Check state-machine correctness and recovery under synthetic scenarios.
+
+**How to read it.** Compare separate evaluation or decision dimensions; cells are not measurements. Components: Deterministic seed; Transition coverage; Parallel equivalence; Cancellation; Idempotency; Policy boundary.
