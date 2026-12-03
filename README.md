@@ -2391,6 +2391,12 @@ This separation keeps a sophisticated AI-assisted journey platform reproducible,
 
 Synthetic advertising journey simulation. Existing journey compiler, synthetic users/events, deterministic state machine and coverage analysis; proposed Ads/GA4 mapping does not identify causal effects. The ten diagrams below are independent conceptual proposals; they do not claim Google integration, deployment, measured results or affiliation.
 
+### Adaptation strategy for the current repository
+
+Reuse the declarative journey compiler, personas.py synthetic customer generator, engine.py deterministic state execution and expressions.py predicates. Add a Google Ads/GA4 metadata importer and synthetic touchpoint vocabulary; keep virtual simulation distinct from actual event delivery or measured attribution.
+
+Google integration references: [Google Ads reporting](https://developers.google.com/google-ads/api/docs/reporting/uireports) · [GA4 Data API](https://developers.google.com/analytics/devguides/reporting/data/v1). These are proposed adapter contracts; live data access and field compatibility must be validated separately.
+
 ### 01. Journey compiler graph
 
 ![adobe-journey-simulation-engine: Journey compiler graph](docs/graphics/google-ads/01-system-architecture.svg)
@@ -2398,6 +2404,12 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 **Concept and architecture.** Compile typed definitions into deterministic transitions; reject invalid branches before execution.
 
 **How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Journey definition; Schema validator; Simulation compiler; Executable state model; Simulation run.
+
+**Step-by-step workflow:** Parse declarative journey specification, validate node IDs and transition conditions, compile to executable state graph, initialize run with seed and snapshot.
+
+**How to adapt the current repository:** Extend compiler.py accepted domain vocabulary with proposed advertising touchpoint and conversion definitions; retain existing validator and deterministic execution.
+
+**Outputs, failure handling and validation:** Reject invalid transitions, unresolved nodes and unsupported actions before simulation starts.
 
 ### 02. Synthetic event generation
 
@@ -2407,6 +2419,12 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 
 **How to read it.** Branches are independent inputs or analyses that converge for a checked result. Components: Simulation configuration; Synthetic user attributes; Synthetic event stream; Virtual-time engine.
 
+**Step-by-step workflow:** Generate temporary synthetic personas and scheduled event values under controlled distributions, seed random inputs, then supply event stream to virtual-time engine.
+
+**How to adapt the current repository:** Reuse personas.py and event generation boundaries. Google aggregate reports may inform reviewed parameters but cannot populate actual individual users.
+
+**Outputs, failure handling and validation:** Test fixed-seed replay, event schema validity and no personal records in fixtures.
+
 ### 03. Branch coverage graph
 
 ![adobe-journey-simulation-engine: Branch coverage graph](docs/graphics/google-ads/03-agent-workflow.svg)
@@ -2414,6 +2432,12 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 **Concept and architecture.** Track transition coverage and unreachable states; modeled outcomes are not attribution.
 
 **How to read it.** Nodes are domain components; arrows identify proposed dependencies or feedback. Components: Entry state; Search touchpoint; Video touchpoint; Eligibility branch; Conversion terminal; Drop-off terminal.
+
+**Step-by-step workflow:** Traverse entry, conditional channel branches, eligibility and terminal conversion/drop-off states. Count visited transitions and identify unreachable branches.
+
+**How to adapt the current repository:** Reuse engine.py trace and coverage logic; add typed Search/video touchpoint states to scenario templates rather than real delivery APIs.
+
+**Outputs, failure handling and validation:** Verify state and branch coverage against small known graph; report simulated outcomes only.
 
 ### 04. Virtual clock
 
@@ -2423,6 +2447,12 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 
 **How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Initialize virtual time; Schedule event; Process transition; Apply wait or timeout; Record terminal state.
 
+**Step-by-step workflow:** Initialize virtual time, schedule events, evaluate predicates, advance to next event or wait timeout and record transition timestamps. Terminate at defined bounds.
+
+**How to adapt the current repository:** Reuse deterministic engine and expressions.py; introduce proposed advertising reporting delay and frequency-window parameters explicitly.
+
+**Outputs, failure handling and validation:** Test equal timestamps, timeout, long waits and maximum virtual-time limit; no real-time delivery assumed.
+
 ### 05. Parallel run topology
 
 ![adobe-journey-simulation-engine: Parallel run topology](docs/graphics/google-ads/05-governance.svg)
@@ -2430,6 +2460,12 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 **Concept and architecture.** Independent synthetic partitions aggregate counts with deterministic seeds and idempotent result handling.
 
 **How to read it.** Branches are independent inputs or analyses that converge for a checked result. Components: Scenario batch; Worker partition A; Worker partition B; Worker partition C; Aggregate results.
+
+**Step-by-step workflow:** Partition synthetic users into independent batches with stable per-partition seeds, run compiled graph, merge terminal counts and traces, handle failed partitions.
+
+**How to adapt the current repository:** Reuse existing parallel execution concepts and deterministic engine. Any distributed Google Cloud worker deployment needs checkpoint, lease and retry implementation.
+
+**Outputs, failure handling and validation:** Test serial/parallel equivalence, duplicate result and partition failure; avoid counting retried results twice.
 
 ### 06. Journey measurement matrix
 
@@ -2439,6 +2475,12 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 
 **How to read it.** Compare separate evaluation or decision dimensions; cells are not measurements. Components: Branch coverage; Drop-off count; Frequency fatigue; Policy rejection; Modeled conversion; Unreachable state.
 
+**Step-by-step workflow:** Aggregate branch coverage, drop-off, fatigue, policy rejection and modeled conversion by scenario. Preserve denominator and input version for each metric.
+
+**How to adapt the current repository:** Reuse existing outcome analysis; add Google-oriented channel/event labels and comparison report rather than mix GA4 observed counts with synthetic outputs.
+
+**Outputs, failure handling and validation:** Test conservation of terminal counts, correct denominator and explicit synthetic label; no measured conversion lift.
+
 ### 07. Google channel mapping
 
 ![adobe-journey-simulation-engine: Google channel mapping](docs/graphics/google-ads/07-use-case.svg)
@@ -2446,6 +2488,12 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 **Concept and architecture.** Map campaign/channel identifiers and event definitions; do not infer individual user journeys.
 
 **How to read it.** Sources are separated from mapping and analysis outputs. Components: Ads channel metadata; GA4 aggregate paths; Synthetic cohort fixtures; Compile touchpoint model; Virtual simulation; Coverage report.
+
+**Step-by-step workflow:** Import permitted Ads channel/campaign metadata and GA4 aggregate event definitions, translate into reviewed scenario touchpoints, combine with synthetic cohort fixtures.
+
+**How to adapt the current repository:** Add separate read-only adapter before compiler.py; mapping should validate channel/event names and account/property scope.
+
+**Outputs, failure handling and validation:** Reject missing mappings and incompatible event semantics; do not infer person-level journeys from aggregate reports.
 
 ### 08. Cancellation and checkpointing
 
@@ -2455,6 +2503,12 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 
 **How to read it.** Read the ordered stages from left to right; preserve evidence and state. Components: Run requested; Checkpoint state; Cancel requested; Stop scheduling; Persist partial outcome.
 
+**Step-by-step workflow:** Persist run state and completed partitions, accept cancellation, stop scheduling new work, retain partial output with clear status, resume only under matching revision.
+
+**How to adapt the current repository:** Reuse existing checkpoint/cancellation concepts and engine boundaries; if extending to distributed workers, implement durable leases and idempotent partition IDs.
+
+**Outputs, failure handling and validation:** Test cancellation during a wait, repeated requests and replay after failure; partial results must not appear complete.
+
 ### 09. Policy violation scenario
 
 ![adobe-journey-simulation-engine: Policy violation scenario](docs/graphics/google-ads/09-domain-controls.svg)
@@ -2463,6 +2517,12 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 
 **How to read it.** Nodes are domain components; arrows identify proposed dependencies or feedback. Components: Synthetic journey; Repeated ad exposure; Frequency constraint; Denied transition; Audit event.
 
+**Step-by-step workflow:** When simulated exposure exceeds configured frequency or eligibility rule, evaluate predicate, block transition, route to denied/drop-off state and record reason.
+
+**How to adapt the current repository:** Reuse expressions.py and policy/constraint checks; Google-oriented restrictions are explicit scenario parameters, not a claim of Google policy enforcement.
+
+**Outputs, failure handling and validation:** Test boundary counts, denied purpose and missing rule; preserve auditable rejection path.
+
 ### 10. Simulation verification
 
 ![adobe-journey-simulation-engine: Simulation verification](docs/graphics/google-ads/10-domain-validation.svg)
@@ -2470,3 +2530,10 @@ Synthetic advertising journey simulation. Existing journey compiler, synthetic u
 **Concept and architecture.** Check state-machine correctness and recovery under synthetic scenarios.
 
 **How to read it.** Compare separate evaluation or decision dimensions; cells are not measurements. Components: Deterministic seed; Transition coverage; Parallel equivalence; Cancellation; Idempotency; Policy boundary.
+
+**Step-by-step workflow:** Run fixed-seed, branch coverage, parallel equivalence, cancellation, idempotency and policy cases. Compare state traces and aggregate totals.
+
+**How to adapt the current repository:** Extend existing simulator tests with Ads/GA4 metadata fixtures and channel-specific scenario templates; no live calls required.
+
+**Outputs, failure handling and validation:** Gate on deterministic replay, coverage and constraint correctness; separate simulated conversion from real causal effect.
+
