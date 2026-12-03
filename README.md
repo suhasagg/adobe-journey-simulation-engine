@@ -2537,3 +2537,106 @@ Google integration references: [Google Ads reporting](https://developers.google.
 
 **Outputs, failure handling and validation:** Gate on deterministic replay, coverage and constraint correctness; separate simulated conversion from real causal effect.
 
+## Meta / Facebook engineering — repository-specific visual gallery
+
+**Synthetic Meta business-channel journey simulator.** Reuse compiler.py, personas.py, engine.py and expressions.py for deterministic virtual-time simulations. Add synthetic messaging and referral vocabulary, not actual delivery or attribution.
+
+Independent proposed adaptations; no live Meta integration, official affiliation, internal architecture or measured outcomes claimed. Validate API version, app review, permissions and platform terms before implementing.
+
+### 01. Business journey compiler
+
+![adobe-journey-simulation-engine: Business journey compiler](docs/graphics/meta-facebook/01-business-journey-compiler.svg)
+
+**Concept and step-by-step workflow:** Parse typed touchpoints, validate branches, compile to deterministic transitions and initialize simulation state with seed.
+
+**Diagram reading guide:** Journey definition → Validate predicates → Compile state graph → Seed synthetic run → Execute simulation. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Extend compiler.py vocabulary for hypothetical message-entry, catalog and handoff events; no live channel API.
+
+**Expected outputs, failure handling and validation:** Reject invalid node or cycle under existing compiler semantics.
+
+### 02. Synthetic conversation event factory
+
+![adobe-journey-simulation-engine: Synthetic conversation event factory](docs/graphics/meta-facebook/02-synthetic-conversation-event-factory.svg)
+
+**Concept and step-by-step workflow:** Generate fictional personas and message events with controlled timings/distributions; run same seed for comparable scenarios.
+
+**Diagram reading guide:** Scenario configuration → Synthetic personas; Scenario configuration → Synthetic message events; Synthetic personas → Virtual-time engine; Synthetic message events → Virtual-time engine. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse personas.py and synthetic event generation; add approved aggregate parameter inputs separately.
+
+**Expected outputs, failure handling and validation:** No real chat transcripts or personal profiles; verify deterministic seed replay.
+
+### 03. Message journey branch coverage
+
+![adobe-journey-simulation-engine: Message journey branch coverage](docs/graphics/meta-facebook/03-message-journey-branch-coverage.svg)
+
+**Concept and step-by-step workflow:** Traverse all eligible synthetic branches and record visited transitions and terminal states; identify unreachable actions.
+
+**Diagram reading guide:** Message entry → Catalog inquiry; Message entry → Support request; Catalog inquiry → Eligibility gate; Support request → Eligibility gate; Eligibility gate → Handoff terminal; Eligibility gate → Drop-off terminal. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse engine.py traces/coverage; add synthetic business messaging event types and policy predicates.
+
+**Expected outputs, failure handling and validation:** Counts are modeled; no actual conversations or measured attribution.
+
+### 04. Virtual message timing
+
+![adobe-journey-simulation-engine: Virtual message timing](docs/graphics/meta-facebook/04-virtual-message-timing.svg)
+
+**Concept and step-by-step workflow:** Advance virtual clock to event or timeout, model hypothetical response delay and record transition state. No real provider call.
+
+**Diagram reading guide:** Referral event → Message arrival → Queue wait → Synthetic reply → Timeout or terminal. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse virtual-time engine and expressions.py; add configurable delivery/response delay parameters.
+
+**Expected outputs, failure handling and validation:** Test equal timestamps, long waits and timeout; no measured Meta delivery SLA.
+
+### 05. Parallel simulation partitions
+
+![adobe-journey-simulation-engine: Parallel simulation partitions](docs/graphics/meta-facebook/05-parallel-simulation-partitions.svg)
+
+**Concept and step-by-step workflow:** Partition synthetic cohort with stable seeds, run independent state machines, merge terminal counts and avoid double counting retry results.
+
+**Diagram reading guide:** Scenario batch → Partition A; Scenario batch → Partition B; Scenario batch → Partition C; Partition A → Aggregate coverage; Partition B → Aggregate coverage; Partition C → Aggregate coverage. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse parallel execution concepts; any distributed queue/worker deployment needs separate implementation.
+
+**Expected outputs, failure handling and validation:** Compare serial and parallel results; test cancellation and duplicate partition.
+
+### 06. Meta channel metadata contract
+
+![adobe-journey-simulation-engine: Meta channel metadata contract](docs/graphics/meta-facebook/06-meta-channel-metadata-contract.svg)
+
+**Concept and step-by-step workflow:** Map supported account/channel and referral metadata to explicit scenario definitions; keep hypothetical events distinct from observed reports.
+
+**Diagram reading guide:** Allowed channel metadata → Approved referral definitions → Synthetic scenario inputs → Compile mapping → Coverage output. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Add proposed read-only Meta adapter before compiler; source aggregate parameters only with permission.
+
+**Expected outputs, failure handling and validation:** Reject missing mapping and incompatible event semantics; no identity matching.
+
+### 07. Policy rejection simulation
+
+![adobe-journey-simulation-engine: Policy rejection simulation](docs/graphics/meta-facebook/07-policy-rejection-simulation.svg)
+
+**Concept and step-by-step workflow:** Evaluate configured policy predicates before synthetic message transition; if denied, route to blocked state and record reason.
+
+**Diagram reading guide:** Synthetic contact → Requested outbound step; Requested outbound step → Opt-in rule; Requested outbound step → Frequency rule; Opt-in rule → Denied transition; Frequency rule → Denied transition; Denied transition → Audit reason. Arrows indicate proposed processing or dependency relationships, not proof of causality.
+
+**How to adapt the current repository:** Reuse deterministic predicates and policy model; verify real platform rules separately, not certification.
+
+**Expected outputs, failure handling and validation:** Test missing rule, boundary count and denied purpose; no message actually sent.
+
+### 08. Simulation reliability checks
+
+![adobe-journey-simulation-engine: Simulation reliability checks](docs/graphics/meta-facebook/08-simulation-reliability-checks.svg)
+
+**Concept and step-by-step workflow:** Build synthetic channel scenarios and compare exact traces, terminal totals and replay status across execution modes.
+
+**Diagram reading guide:** Independent dimensions: Fixed-seed replay; Branch coverage; Population totals; Timeout behavior; Policy rejection; Cancellation. No measured values are implied.
+
+**How to adapt the current repository:** Extend existing tests with message/referral fixture and no provider calls.
+
+**Expected outputs, failure handling and validation:** No causal or observed conversion claim; simulated counts labeled clearly.
+
+Official references: [Meta Marketing API](https://developers.facebook.com/docs/marketing-api/) · [Graph API](https://developers.facebook.com/docs/graph-api/overview/) · [WhatsApp Business Platform](https://developers.facebook.com/documentation/business-messaging/whatsapp/overview).
